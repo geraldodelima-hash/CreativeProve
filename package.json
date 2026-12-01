@@ -8,7 +8,8 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:functions": "npx --yes deno test -A --no-check=remote --import-map=supabase/functions/_tests/import_map.json supabase/functions"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

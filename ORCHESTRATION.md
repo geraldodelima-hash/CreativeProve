@@ -1,3 +1,6 @@
+> Este documento descreve uma versão anterior do pipeline. Modelos, respostas e
+> etapas podem ter mudado: confira com `supabase/functions/orchestrate-analysis/index.ts`.
+
 # Pipeline d'Analyse Orchestré - Documentation Technique
 
 ## Vue d'ensemble
