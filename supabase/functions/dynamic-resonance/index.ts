@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireUser } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -49,12 +50,23 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const caller = await requireUser(req, corsHeaders);
+  if (caller instanceof Response) return caller;
+
   try {
     const { creative_id, target_ids, testMode, imageUrl, systemPrompt: customPrompt, geminiModel: customModel, imageBase64, imageMimeType } = await req.json();
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Test mode runs a caller-supplied prompt and model, so it is admin only.
+    if (testMode && !caller.isAdmin) {
+      return new Response(
+        JSON.stringify({ error: 'Admin access required for test mode' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Test mode for preset preview - accepts base64 image directly
     if (testMode && customPrompt && imageBase64) {

@@ -1,3 +1,5 @@
+import { supabase } from "@/integrations/supabase/client";
+
 // 50 Personality Profiles System
 export const PERSONALITY_PROFILES = [
   { id: 'sereno', name: 'O Sereno', description: 'busca paz e estabilidade emocional', emoji: '🧘', color: 'from-blue-500/20 to-cyan-500/20' },
@@ -115,20 +117,12 @@ export async function assignPersonalityProfileWithAI(
   usedProfiles: string[] = []
 ): Promise<{ profile: typeof PERSONALITY_PROFILES[number], reasoning: string, confidence: number }> {
   try {
-    const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/assign-personality`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`
-      },
-      body: JSON.stringify({ target, usedProfiles })
+    // Goes through the client so the signed-in user's session is sent.
+    const { data, error } = await supabase.functions.invoke('assign-personality', {
+      body: { target, usedProfiles }
     });
 
-    if (!response.ok) {
-      throw new Error('Failed to assign personality profile');
-    }
-
-    const data = await response.json();
+    if (error) throw error;
     return data;
   } catch (error) {
     console.error('Error assigning personality profile:', error);

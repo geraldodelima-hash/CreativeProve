@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireUser } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -79,9 +80,20 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const caller = await requireUser(req, corsHeaders);
+  if (caller instanceof Response) return caller;
+
   try {
     const { imageUrl, frameIndex, testMode, systemPrompt: customPrompt, geminiModel: customModel, imageBase64, imageMimeType } = await req.json();
     
+    // Test mode runs a caller-supplied prompt and model, so it is admin only.
+    if (testMode && !caller.isAdmin) {
+      return new Response(
+        JSON.stringify({ error: 'Admin access required for test mode' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
 
     if (!LOVABLE_API_KEY) {

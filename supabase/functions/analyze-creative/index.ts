@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.75.0";
 import { analyzeWithVertexAI } from './vertexAIHelper.ts';
 import { calculateCRSPlus } from './crsPlusHelper.ts';
+import { requireUser } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,6 +16,9 @@ serve(async (req) => {
 
   let creative_id: string | undefined;
   
+  const caller = await requireUser(req, corsHeaders);
+  if (caller instanceof Response) return caller;
+
   try {
     const requestBody = await req.json();
     creative_id = requestBody.creative_id;

@@ -30,9 +30,11 @@ export default function UserManagement() {
 
   const generatePassword = useCallback(() => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%&*';
+    // Passwords must come from a cryptographic source, not Math.random().
+    const random = crypto.getRandomValues(new Uint32Array(14));
     let pwd = '';
-    for (let i = 0; i < 14; i++) {
-      pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+    for (const value of random) {
+      pwd += chars.charAt(value % chars.length);
     }
     setFormData((prev) => ({ ...prev, password: pwd }));
   }, []);
