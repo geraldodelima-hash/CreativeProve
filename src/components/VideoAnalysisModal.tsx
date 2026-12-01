@@ -46,6 +46,14 @@ export function VideoAnalysisModal({
     return "text-red-500";
   };
 
+  // A metric the analysis could not measure is stored as null. It is shown
+  // as "not available" rather than as a 0% that would read as a bad score.
+  const NOT_AVAILABLE = 'Não disponível';
+  const hasValue = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+  const pct = (value: unknown) => (hasValue(value) ? `${Math.round(value * 100)}%` : NOT_AVAILABLE);
+  const bar = (value: unknown) => (hasValue(value) ? value * 100 : 0);
+  const scoreClass = (value: unknown) => (hasValue(value) ? getScoreColor(value * 100) : 'text-muted-foreground');
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-6xl w-[90vw] max-h-[90vh] p-6 gap-4 bg-background">
@@ -239,6 +247,13 @@ export function VideoAnalysisModal({
                         <p className="text-2xl font-bold">{analysis.fps_analyzed}</p>
                       </div>
                     </div>
+                    {analysis.frame_analysis_summary?.source && (
+                      <p className="mt-4 text-xs text-muted-foreground">
+                        Estimativas geradas por IA a partir {analysis.frame_analysis_summary.source === 'client_frames' ? 'dos frames extraídos do vídeo' : 'do arquivo de vídeo'}:{' '}
+                        {analysis.frame_analysis_summary.frames_analyzed} de {analysis.frame_analysis_summary.frames_requested} frames analisados.{' '}
+                        {analysis.frame_analysis_summary.audio_available ? 'Áudio analisado.' : 'Áudio não disponível: as métricas de áudio ficaram de fora da pontuação.'}
+                      </p>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -254,41 +269,41 @@ export function VideoAnalysisModal({
                     <div>
                       <div className="flex justify-between mb-2">
                         <span className="text-sm">Clarté Narrative</span>
-                        <span className={`text-sm font-bold ${getScoreColor(analysis.narrative_clarity * 100)}`}>
-                          {Math.round(analysis.narrative_clarity * 100)}%
+                        <span className={`text-sm font-bold ${scoreClass(analysis.narrative_clarity)}`}>
+                          {pct(analysis.narrative_clarity)}
                         </span>
                       </div>
-                      <Progress value={analysis.narrative_clarity * 100} />
+                      <Progress value={bar(analysis.narrative_clarity)} />
                     </div>
 
                     <div>
                       <div className="flex justify-between mb-2">
                         <span className="text-sm">Cohérence Tonale</span>
-                        <span className={`text-sm font-bold ${getScoreColor(analysis.tonal_coherence * 100)}`}>
-                          {Math.round(analysis.tonal_coherence * 100)}%
+                        <span className={`text-sm font-bold ${scoreClass(analysis.tonal_coherence)}`}>
+                          {pct(analysis.tonal_coherence)}
                         </span>
                       </div>
-                      <Progress value={analysis.tonal_coherence * 100} />
+                      <Progress value={bar(analysis.tonal_coherence)} />
                     </div>
 
                     <div>
                       <div className="flex justify-between mb-2">
                         <span className="text-sm">Sync Audio/Visuel</span>
-                        <span className={`text-sm font-bold ${getScoreColor(analysis.visual_audio_sync * 100)}`}>
-                          {Math.round(analysis.visual_audio_sync * 100)}%
+                        <span className={`text-sm font-bold ${scoreClass(analysis.visual_audio_sync)}`}>
+                          {pct(analysis.visual_audio_sync)}
                         </span>
                       </div>
-                      <Progress value={analysis.visual_audio_sync * 100} />
+                      <Progress value={bar(analysis.visual_audio_sync)} />
                     </div>
 
                     <div>
                       <div className="flex justify-between mb-2">
                         <span className="text-sm">Lisibilité Sous-titres</span>
-                        <span className={`text-sm font-bold ${getScoreColor(analysis.subtitle_readability * 100)}`}>
-                          {Math.round(analysis.subtitle_readability * 100)}%
+                        <span className={`text-sm font-bold ${scoreClass(analysis.subtitle_readability)}`}>
+                          {pct(analysis.subtitle_readability)}
                         </span>
                       </div>
-                      <Progress value={analysis.subtitle_readability * 100} />
+                      <Progress value={bar(analysis.subtitle_readability)} />
                     </div>
                   </CardContent>
                 </Card>
@@ -306,15 +321,15 @@ export function VideoAnalysisModal({
                       <div>
                         <p className="text-sm text-muted-foreground">Clutter Visuel</p>
                         <div className="flex items-center gap-2">
-                          <Progress value={analysis.visual_clutter_avg * 100} className="flex-1" />
-                          <span className="text-sm">{Math.round(analysis.visual_clutter_avg * 100)}%</span>
+                          <Progress value={bar(analysis.visual_clutter_avg)} className="flex-1" />
+                          <span className="text-sm">{pct(analysis.visual_clutter_avg)}</span>
                         </div>
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">Pénalité Clutter</p>
                         <div className="flex items-center gap-2">
-                          <Progress value={analysis.clutter_penalty * 100} className="flex-1" />
-                          <span className="text-sm">{Math.round(analysis.clutter_penalty * 100)}%</span>
+                          <Progress value={bar(analysis.clutter_penalty)} className="flex-1" />
+                          <span className="text-sm">{pct(analysis.clutter_penalty)}</span>
                         </div>
                       </div>
                     </div>
@@ -345,9 +360,9 @@ export function VideoAnalysisModal({
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm text-muted-foreground">Clarté:</span>
-                            <Progress value={(analysis.story_arc.setup?.clarity || 0) * 100} className="flex-1" />
+                            <Progress value={bar(analysis.story_arc.setup?.clarity)} className="flex-1" />
                             <span className="text-sm font-bold">
-                              {Math.round((analysis.story_arc.setup?.clarity || 0) * 100)}%
+                              {pct(analysis.story_arc.setup?.clarity)}
                             </span>
                           </div>
                         </div>
@@ -362,9 +377,9 @@ export function VideoAnalysisModal({
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm text-muted-foreground">Clarté:</span>
-                            <Progress value={(analysis.story_arc.tension?.clarity || 0) * 100} className="flex-1" />
+                            <Progress value={bar(analysis.story_arc.tension?.clarity)} className="flex-1" />
                             <span className="text-sm font-bold">
-                              {Math.round((analysis.story_arc.tension?.clarity || 0) * 100)}%
+                              {pct(analysis.story_arc.tension?.clarity)}
                             </span>
                           </div>
                         </div>
@@ -379,9 +394,9 @@ export function VideoAnalysisModal({
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm text-muted-foreground">Clarté:</span>
-                            <Progress value={(analysis.story_arc.resolution?.clarity || 0) * 100} className="flex-1" />
+                            <Progress value={bar(analysis.story_arc.resolution?.clarity)} className="flex-1" />
                             <span className="text-sm font-bold">
-                              {Math.round((analysis.story_arc.resolution?.clarity || 0) * 100)}%
+                              {pct(analysis.story_arc.resolution?.clarity)}
                             </span>
                           </div>
                         </div>
@@ -460,11 +475,11 @@ export function VideoAnalysisModal({
                   <CardContent>
                     <div className="flex items-center justify-between">
                       <span className="text-sm">Visibilité Produit/Offre (premières 2s)</span>
-                      <span className={`text-2xl font-bold ${getScoreColor(analysis.hook_0_2s_visibility * 100)}`}>
-                        {Math.round(analysis.hook_0_2s_visibility * 100)}%
+                      <span className={`text-2xl font-bold ${scoreClass(analysis.hook_0_2s_visibility)}`}>
+                        {pct(analysis.hook_0_2s_visibility)}
                       </span>
                     </div>
-                    <Progress value={analysis.hook_0_2s_visibility * 100} className="mt-2" />
+                    <Progress value={bar(analysis.hook_0_2s_visibility)} className="mt-2" />
                   </CardContent>
                 </Card>
 
@@ -478,10 +493,10 @@ export function VideoAnalysisModal({
                         <div className="flex justify-between mb-2">
                           <span className="text-sm">Lisibilité Texte Moyenne</span>
                           <span className="text-sm font-bold">
-                            {Math.round(analysis.text_legibility_avg * 100)}%
+                            {pct(analysis.text_legibility_avg)}
                           </span>
                         </div>
-                        <Progress value={analysis.text_legibility_avg * 100} />
+                        <Progress value={bar(analysis.text_legibility_avg)} />
                       </div>
                     </div>
                   </CardContent>
@@ -534,11 +549,11 @@ export function VideoAnalysisModal({
                         <div key={platform}>
                           <div className="flex justify-between mb-2">
                             <span className="text-sm capitalize">{platform.replace('_', ' ')}</span>
-                            <span className={`text-sm font-bold ${getScoreColor(score * 100)}`}>
-                              {Math.round(score * 100)}%
+                            <span className={`text-sm font-bold ${scoreClass(score)}`}>
+                              {pct(score)}
                             </span>
                           </div>
-                          <Progress value={score * 100} />
+                          <Progress value={bar(score)} />
                         </div>
                       ))}
                     </div>
@@ -610,14 +625,14 @@ export function VideoAnalysisModal({
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <p className="text-sm text-muted-foreground">Mots par Seconde</p>
-                        <p className="text-2xl font-bold">{analysis.words_per_second?.toFixed(1)}</p>
+                        <p className="text-2xl font-bold">{hasValue(analysis.words_per_second) ? analysis.words_per_second.toFixed(1) : NOT_AVAILABLE}</p>
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">Score de Densité</p>
                         <div className="flex items-center gap-2">
-                          <Progress value={analysis.verbal_density_score * 100} className="flex-1" />
+                          <Progress value={bar(analysis.verbal_density_score)} className="flex-1" />
                           <span className="text-sm font-bold">
-                            {Math.round(analysis.verbal_density_score * 100)}%
+                            {pct(analysis.verbal_density_score)}
                           </span>
                         </div>
                       </div>

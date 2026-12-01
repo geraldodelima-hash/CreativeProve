@@ -24,17 +24,19 @@ export function AtomsMappingModal({ creative, open, onOpenChange }: AtomsMapping
 
   if (!creative) return null;
 
-  // Extract atoms from AI analysis or tags
-  const detectedAtoms = creative.ai_analysis?.detected_atoms || creative.tags || [];
-  
-  // Simulate eye tracking data - in a real implementation, this would come from actual eye tracking analysis
-  const eyeTrackingZones = [
-    { id: 'zone-1', x: 20, y: 15, intensity: 95, label: 'Headline Principal', atom: detectedAtoms[0] },
-    { id: 'zone-2', x: 60, y: 45, intensity: 75, label: 'Imagem Central', atom: detectedAtoms[1] },
-    { id: 'zone-3', x: 40, y: 70, intensity: 60, label: 'Call-to-Action', atom: detectedAtoms[2] },
-    { id: 'zone-4', x: 75, y: 25, intensity: 45, label: 'Logo/Marca', atom: detectedAtoms[3] },
-    { id: 'zone-5', x: 15, y: 80, intensity: 30, label: 'Texto Secundário', atom: detectedAtoms[4] },
-  ].filter(zone => zone.atom); // Only show zones with corresponding atoms
+  // Zones come from the eye-tracking analysis stored for this creative.
+  // Without one there is nothing to draw: positions are never assumed.
+  const trackedAtoms: any[] = creative.ai_analysis?.eye_tracking?.atoms ?? [];
+  const eyeTrackingZones = trackedAtoms
+    .filter((atom) => Number.isFinite(atom?.x) && Number.isFinite(atom?.y))
+    .map((atom, index) => ({
+      id: atom.id ?? `atom-${index + 1}`,
+      x: atom.x as number,
+      y: atom.y as number,
+      intensity: Math.round(Number(atom.intensity) || 0),
+      label: atom.category ?? 'Elemento',
+      atom: (atom.specificName ?? atom.text ?? atom.id ?? `atom-${index + 1}`) as string,
+    }));
 
   const getIntensityColor = (intensity: number) => {
     if (intensity >= 80) return 'rgba(239, 68, 68, 0.6)'; // red-500
@@ -69,7 +71,7 @@ export function AtomsMappingModal({ creative, open, onOpenChange }: AtomsMapping
                 Análise de Eye Tracking
               </h3>
               <p className="text-xs text-muted-foreground">
-                Zonas de atenção visual - quanto mais vermelho, maior a atenção
+                Zonas de atenção estimadas por IA - quanto mais vermelho, mais cedo o elemento é visto
               </p>
             </div>
 
@@ -226,7 +228,7 @@ export function AtomsMappingModal({ creative, open, onOpenChange }: AtomsMapping
                     Nenhum átomo detectado para esta criação.
                   </p>
                   <p className="text-xs mt-2">
-                    Faça uma análise IA para detectar os átomos automaticamente.
+                    Rode a análise de eye tracking deste criativo para ver as zonas de atenção.
                   </p>
                 </div>
               )}

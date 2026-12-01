@@ -926,19 +926,11 @@ ${scoringParameters ? `
           else if (duration < 30) suggestedPlatforms.push('meta', 'youtube');
           else suggestedPlatforms.push('youtube', 'linkedin');
           
-          // Suggest targets based on video content if available
-          const suggestedTargets = [];
-          if (allTargets && allTargets.length > 0) {
-            // Select top 2-3 targets based on video characteristics
-            const videoTargets = allTargets.slice(0, Math.min(3, allTargets.length)).map(t => ({
-              target_id: t.id,
-              target_name: t.name,
-              affinity_score: Math.round(60 + Math.random() * 25), // 60-85 range
-              reason: `Vídeo adequado para ${t.name} com base em formato e duração`
-            }));
-            suggestedTargets.push(...videoTargets);
-          }
-          
+          // Target affinity is not derived here: this branch only has technical
+          // video metrics, which say nothing about an audience. The resonance
+          // step (dynamic-resonance) scores each target against the creative.
+          const suggestedTargets: any[] = [];
+
           // Build the verdict
           const overallQuality = (narrativeScore + hookScore + brandScore + textScore) / 4;
           let verdict = '';
@@ -1455,20 +1447,10 @@ ${scoringParameters ? `
     // Use best platform analysis as primary, store all in platform_analyses
     let primaryAnalysis = bestPlatformAnalysis || platformAnalyses[platformsList[0]];
     
-    // Fallback: if no suggested_targets present, generate simple suggestions from available targets
-    let finalPrimary: any = primaryAnalysis ? { ...primaryAnalysis } : {};
-    if ((!finalPrimary.suggested_targets || finalPrimary.suggested_targets.length === 0) && allTargets && allTargets.length > 0) {
-      const fallbackTargets = allTargets
-        .slice(0, Math.min(3, allTargets.length))
-        .map((t: any) => ({
-          target_id: t.id,
-          target_name: t.name,
-          affinity_score: 70,
-          reason: `Compatível com ${t.name} dado o formato/mensagem do criativo`
-        }));
-      finalPrimary.suggested_targets = fallbackTargets;
-    }
-    
+    // When the model suggested no target, none is recorded. A target is only
+    // matched to a creative on the strength of an actual analysis.
+    const finalPrimary: any = primaryAnalysis ? { ...primaryAnalysis } : {};
+
     // Update the creative with the best analysis and all platform analyses
     const { error: updateError } = await supabase
       .from('creatives')

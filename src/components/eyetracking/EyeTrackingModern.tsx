@@ -219,7 +219,7 @@ export const EyeTrackingModern = ({ imageUrl, creativeId }: EyeTrackingModernPro
               <h2 className="text-lg font-semibold text-foreground">Eye Tracking Core Engine</h2>
               <Badge variant="secondary" className="text-[10px]">v8.0</Badge>
             </div>
-            <p className="text-xs text-muted-foreground">Simulação Biológica + Scoring Determinístico</p>
+            <p className="text-xs text-muted-foreground">Simulação por IA · estimativa, não medição com pessoas</p>
           </div>
           {analysis && globalScore > 0 && (
             <Badge 
@@ -365,7 +365,7 @@ export const EyeTrackingModern = ({ imageUrl, creativeId }: EyeTrackingModernPro
                   </div>
                   <h3 className="text-lg font-semibold mb-2">Eye Tracking Core Engine v8.0</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Simulação biológica do olho humano com scoring determinístico baseado em regras cognitivas.
+                    Um modelo de IA estima para onde o olhar iria e dá as notas a partir de regras cognitivas. É uma estimativa: nenhum participante foi medido.
                   </p>
                   <Button
                     onClick={() => handleAnalyze(true)}
