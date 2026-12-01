@@ -1,0 +1,58 @@
+project_id = "nspupfsyqphnrvzevkkk"
+
+[functions.orchestrate-analysis]
+verify_jwt = false
+
+[functions.analyze-eye-tracking]
+verify_jwt = false
+
+[functions.analyze-creative]
+verify_jwt = false
+
+[functions.analyze-video]
+verify_jwt = false
+
+[functions.dynamic-resonance]
+verify_jwt = false
+
+[functions.generate-insights]
+verify_jwt = false
+
+[functions.score-creative]
+verify_jwt = false
+
+[functions.score-video-crs-plus]
+verify_jwt = false
+
+[functions.analyze-target]
+verify_jwt = false
+
+[functions.chat-target]
+verify_jwt = false
+
+[functions.smash-or-pass]
+verify_jwt = false
+
+[functions.assign-personality]
+verify_jwt = false
+
+[functions.edit-creative-atoms]
+verify_jwt = false
+
+[functions.generate-headline]
+verify_jwt = false
+
+[functions.generate-image]
+verify_jwt = false
+
+[functions.generate-creative]
+verify_jwt = false
+
+[functions.analyze-asset]
+verify_jwt = false
+
+[functions.generate-analytics-summary]
+verify_jwt = false
+
+[functions.batch-analyze-targets]
+verify_jwt = false
